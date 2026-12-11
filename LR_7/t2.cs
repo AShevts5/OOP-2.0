@@ -98,7 +98,7 @@ class t2
         WriteLine("Ввод данных счета:");
         account4.Input();
         WriteLine();
-        WriteLine("Введенный счет:");
+        WriteLine("Новый счет:");
         account4.Output();
     }
 }
