@@ -2,103 +2,241 @@ using System;
 using System.Collections.Generic;
 using static System.Console;
 
-namespace OOP
+namespace OOP;
+
+class Child
 {
-    public class Child
+    public string Name { get; }
+    public int Age { get; }
+
+    public Child(string name, int age)
     {
-        public required string Name { get; init; }
-        public required int Age { get; init; }
+        Name = name;
+        Age = age;
     }
+}
 
-    public class Employee
+class Employee
+{
+    public string FullName { get; }
+    public string Position { get; }
+    public decimal Salary { get; }
+    public List<Child> Children { get; } = new List<Child>();
+
+    public Employee(string fullName, string position, decimal salary)
     {
-        public required string FullName { get; init; }
-        public required string Position { get; init; }
-        public decimal Salary { get; set; }
-        public List<Child> Children { get; init; } = new();
+        FullName = fullName;
+        Position = position;
+        Salary = salary;
+    }
+}
 
-        public void DisplayTable()
+class k3
+{
+    static List<Employee> employees = new List<Employee>();
+
+    static void Main1(string[] args)
+    {
+        while (true)
         {
-            Write($"{FullName,-25} {Position,-20} {Salary,10:C2}");
-            if (Children.Count > 0)
+            WriteLine("1. Ввести сотрудника");
+            WriteLine("2. Список сотрудников");
+            WriteLine("3. Суммарный и средний оклад");
+            WriteLine("4. Работник с наибольшим окладом");
+            WriteLine("5. Работники с окладом ниже указанной суммы");
+            WriteLine("0. Выход");
+            Write("Выберите пункт: ");
+
+            string choice = ReadLine();
+            WriteLine();
+
+            switch (choice)
             {
-                Write($" | Дети: ");
-                foreach (var child in Children)
-                    Write($"{child.Name}({child.Age}) ");
+                case "1":
+                    AddEmployee();
+                    break;
+                case "2":
+                    ShowAll();
+                    break;
+                case "3":
+                    ShowTotalAndAverage();
+                    break;
+                case "4":
+                    ShowMaxSalary();
+                    break;
+                case "5":
+                    ShowBelowThreshold();
+                    break;
+                case "0":
+                    return;
+                default:
+                    WriteLine("Нет такого пункта");
+                    break;
             }
+
             WriteLine();
         }
     }
 
-    class k3
+    static void AddEmployee()
     {
-        static void Main()
+        Write("ФИО: ");
+        string fullName = ReadLine();
+
+        Write("Должность: ");
+        string position = ReadLine();
+
+        Write("Оклад: ");
+        decimal salary = decimal.Parse(ReadLine());
+
+        Write("Количество детей: ");
+        int kidsCount = int.Parse(ReadLine());
+
+        Employee employee = new Employee(fullName, position, salary);
+
+        if (kidsCount != 0)
         {
-            Write("Количество сотрудников: ");
-            int count = int.Parse(ReadLine());
-            var employees = new List<Employee>();
-
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < kidsCount; i++)
             {
-                WriteLine($"\nСотрудник {i + 1}:");
-                Write("ФИО: ");
-                string fio = ReadLine();
-                Write("Должность: ");
-                string pos = ReadLine();
-                Write("Оклад: ");
-                decimal salary = decimal.Parse(ReadLine());
-                Write("Количество детей: ");
-                int kidsCount = int.Parse(ReadLine());
+                Write($"Имя ребенка {i + 1}: ");
+                string name = ReadLine();
 
-                var emp = new Employee
-                {
-                    FullName = fio,
-                    Position = pos,
-                    Salary = salary
-                };
+                Write($"Возраст ребенка {i + 1}: ");
+                int age = int.Parse(ReadLine());
 
-                // Пункт 5: если детей > 0, ввести имя и возраст каждого
-                for (int j = 0; j < kidsCount; j++)
-                {
-                    Write($"Имя ребёнка {j + 1}: ");
-                    string name = ReadLine();
-                    Write($"Возраст ребёнка {j + 1}: ");
-                    int age = int.Parse(ReadLine());
-                    emp.Children.Add(new Child { Name = name, Age = age });
-                }
-
-                employees.Add(emp);
+                employee.Children.Add(new Child(name, age));
             }
-
-
-            WriteLine("\n=== Список сотрудников ===");
-            WriteLine($"{"ФИО",-25} {"Должность",-20} {"Оклад",10: C2}");
-            foreach (var e in employees)
-                e.DisplayTable();
-
-            // 2) Суммарный и средний оклад
-            decimal total = 0;
-            foreach (var e in employees) total += e.Salary;
-            decimal avg = total / employees.Count;
-            WriteLine($"\nСуммарный оклад: {total:C2}");
-            WriteLine($"Средний оклад: {avg:C2}");
-
-            // 3) Работник с наибольшим окладом
-            Employee maxEmp = employees[0];
-            foreach (var e in employees)
-                if (e.Salary > maxEmp.Salary) maxEmp = e;
-            WriteLine($"\nНаибольший оклад: {maxEmp.FullName} — {maxEmp.Salary:C2}");
-
-            // 4) Работники с окладом ниже указанной суммы
-            Write("\nВведите пороговую сумму: ");
-            decimal threshold = decimal.Parse(ReadLine());
-            WriteLine($"\nСотрудники с окладом ниже {threshold:C2}:");
-            foreach (var e in employees)
-                if (e.Salary < threshold)
-                    WriteLine($"{e.FullName} - {e.Salary:C2}");
-                else {
-                    Write("Таковых сотрудников нет");
-                }
         }
+
+        employees.Add(employee);
+        WriteLine("Сотрудник добавлен");
+    }
+
+    static void ShowAll()
+    {
+        if (!CheckNotEmpty())
+            return;
+
+        PrintTable(employees);
+    }
+
+    static void ShowTotalAndAverage()
+    {
+        if (!CheckNotEmpty())
+            return;
+
+        decimal total = 0;
+        foreach (Employee employee in employees)
+            total += employee.Salary;
+
+        decimal average = total / employees.Count;
+
+        WriteLine($"{"Показатель",-20} | {"Значение",12}");
+        WriteLine(new string('-', 35));
+        WriteLine($"{"Суммарный оклад",-20} | {total,12:F2}");
+        WriteLine($"{"Средний оклад",-20} | {average,12:F2}");
+    }
+
+    static void ShowMaxSalary()
+    {
+        if (!CheckNotEmpty())
+            return;
+
+        decimal maxSalary = employees[0].Salary;
+        foreach (Employee employee in employees)
+        {
+            if (employee.Salary > maxSalary)
+                maxSalary = employee.Salary;
+        }
+
+        List<Employee> richest = new List<Employee>();
+        foreach (Employee employee in employees)
+        {
+            if (employee.Salary == maxSalary)
+                richest.Add(employee);
+        }
+
+        WriteLine("Работник с наибольшим окладом:");
+        PrintTable(richest);
+    }
+
+    static void ShowBelowThreshold()
+    {
+        if (!CheckNotEmpty())
+            return;
+
+        Write("Указанная сумма: ");
+        decimal threshold = decimal.Parse(ReadLine());
+
+        List<Employee> below = new List<Employee>();
+        foreach (Employee employee in employees)
+        {
+            if (employee.Salary < threshold)
+                below.Add(employee);
+        }
+
+        WriteLine($"Условие: оклад ниже {threshold:F2}");
+
+        if (below.Count == 0)
+        {
+            WriteLine("Таких работников нет");
+            return;
+        }
+
+        PrintTable(below);
+    }
+
+    static void PrintTable(List<Employee> list)
+    {
+        int nameWidth = "ФИО".Length;
+        int positionWidth = "Должность".Length;
+
+        foreach (Employee employee in list)
+        {
+            if (employee.FullName.Length > nameWidth)
+                nameWidth = employee.FullName.Length;
+
+            if (employee.Position.Length > positionWidth)
+                positionWidth = employee.Position.Length;
+        }
+
+        WriteLine($"{Pad("ФИО", nameWidth)} | {Pad("Должность", positionWidth)} | {"Оклад",10} | Дети");
+        WriteLine(new string('-', nameWidth + positionWidth + 28));
+
+        foreach (Employee employee in list)
+            WriteLine($"{Pad(employee.FullName, nameWidth)} | {Pad(employee.Position, positionWidth)} | {employee.Salary,10:F2} | {ChildrenText(employee)}");
+    }
+
+    static string ChildrenText(Employee employee)
+    {
+        if (employee.Children.Count == 0)
+            return "нет";
+
+        string text = "";
+        for (int i = 0; i < employee.Children.Count; i++)
+        {
+            if (i > 0)
+                text += ", ";
+
+            text += $"{employee.Children[i].Name} ({employee.Children[i].Age})";
+        }
+
+        return text;
+    }
+
+    static string Pad(string text, int width)
+    {
+        return text.PadRight(width);
+    }
+
+    static bool CheckNotEmpty()
+    {
+        if (employees.Count == 0)
+        {
+            WriteLine("Список пуст");
+            return false;
+        }
+
+        return true;
     }
 }

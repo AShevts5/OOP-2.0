@@ -1,73 +1,159 @@
 using System;
+using System.Collections.Generic;
 using static System.Console;
 
-namespace OOP
-{
-    public class ScheduleItem
-    {
-        public required string DayOfWeek { get; init; }
-        public required int PairNumber { get; init; }
-        public required TimeSpan StartTime { get; init; }
-        public required TimeSpan EndTime { get; init; }
-        public required string Subject { get; init; }
-        public required string TeacherLastName { get; init; }
+namespace OOP;
 
-        public void Display()
-        {
-            WriteLine($"{DayOfWeek} | Пара {PairNumber} | {StartTime:hh\\:mm}-{EndTime:hh\\:mm} | {Subject} | {TeacherLastName}");
-        }
+class Schedule
+{
+    public string DayOfWeek { get; }
+    public int PairsCount { get; }
+    public TimeSpan StartTime { get; }
+    public TimeSpan EndTime { get; }
+    public string Subject { get; }
+    public string TeacherLastName { get; }
+
+    public Schedule(string dayOfWeek, int pairsCount, TimeSpan startTime, TimeSpan endTime,
+                    string subject, string teacherLastName)
+    {
+        DayOfWeek = dayOfWeek;
+        PairsCount = pairsCount;
+        StartTime = startTime;
+        EndTime = endTime;
+        Subject = subject;
+        TeacherLastName = teacherLastName;
     }
 
-    class k2
+    public void Display()
     {
-        static void Main()
-        {
-            var schedule = new[]
-            {
-                new ScheduleItem
-                {
-                    DayOfWeek = "Понедельник",
-                    PairNumber = 1,
-                    StartTime = new TimeSpan(8, 30, 0),
-                    EndTime = new TimeSpan(10, 5, 0),
-                    Subject = "Информатика",
-                    TeacherLastName = "Веретенникова"
-                },
-                new ScheduleItem
-                {
-                    DayOfWeek = "Понедельник",
-                    PairNumber = 2,
-                    StartTime = new TimeSpan(10, 15, 0),
-                    EndTime = new TimeSpan(11, 50, 0),
-                    Subject = "Математика",
-                    TeacherLastName = "Лукьянова"
-                },
-                new ScheduleItem
-                {
-                    DayOfWeek = "Вторник",
-                    PairNumber = 1,
-                    StartTime = new TimeSpan(8, 30, 0),
-                    EndTime = new TimeSpan(10, 5, 0),
-                    Subject = "Информатика",
-                    TeacherLastName = "Серов"
-                },
-                new ScheduleItem
-                {
-                    DayOfWeek = "Среда",
-                    PairNumber = 3,
-                    StartTime = new TimeSpan(12, 0, 0),
-                    EndTime = new TimeSpan(13, 35, 0),
-                    Subject = "Физика",
-                    TeacherLastName = "Шейдаков"
-                }
-            };
+        WriteLine($"{DayOfWeek} | пар в день: {PairsCount} | {StartTime:hh\\:mm}-{EndTime:hh\\:mm} | {Subject} | {TeacherLastName}");
+    }
+}
 
-            WriteLine("Занятия по предметной области «Информатика»:");
-            foreach (var item in schedule)
+class ScheduleList
+{
+    private readonly string[] informaticsSubjects =
+    {
+        "информатика",
+        "программирование",
+        "базы данных",
+        "проектирование баз данных",
+        "информационные системы",
+        "информационные технологии",
+        "компьютерные сети",
+        "операционные системы",
+        "веб-программирование",
+        "алгоритмы и структуры данных"
+    };
+
+    private List<Schedule> items = new List<Schedule>();
+
+    public void Input()
+    {
+        Write("День недели: ");
+        string dayOfWeek = ReadLine();
+
+        Write("Количество пар в этот день: ");
+        int pairsCount = int.Parse(ReadLine());
+
+        Write("Время начала (чч:мм): ");
+        TimeSpan startTime = TimeSpan.Parse(ReadLine());
+
+        Write("Время конца (чч:мм): ");
+        TimeSpan endTime = TimeSpan.Parse(ReadLine());
+
+        Write("Название предмета: ");
+        string subject = ReadLine();
+
+        Write("Фамилия преподавателя: ");
+        string teacherLastName = ReadLine();
+
+        items.Add(new Schedule(dayOfWeek, pairsCount, startTime, endTime, subject, teacherLastName));
+        WriteLine("Занятие добавлено");
+    }
+
+    public void PrintAll()
+    {
+        if (items.Count == 0)
+        {
+            WriteLine("Расписание пусто");
+            return;
+        }
+
+        foreach (Schedule item in items)
+            item.Display();
+    }
+
+    public void PrintInformatics()
+    {
+        List<Schedule> found = items.FindAll(item => IsInformatics(item.Subject));
+
+        WriteLine("Предметная область «Информатика»");
+
+        if (found.Count == 0)
+        {
+            WriteLine("Таких занятий нет");
+            return;
+        }
+
+        foreach (Schedule item in found)
+            item.Display();
+    }
+
+    private bool IsInformatics(string subject)
+    {
+        foreach (string areaSubject in informaticsSubjects)
+        {
+            if (subject.Contains(areaSubject, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+}
+
+class k2
+{
+    static void Main1(string[] args)
+    {
+        ScheduleList schedule = new ScheduleList();
+        bool running = true;
+
+        while (running)
+        {
+            WriteLine("1. Добавить занятие");
+            WriteLine("2. Вывести все занятия");
+            WriteLine("3. Вывести занятия по предметной области «Информатика»");
+            WriteLine("0. Выход");
+            Write("Выберите действие: ");
+
+            string choice = ReadLine();
+            WriteLine();
+
+            switch (choice)
             {
-                if (item.Subject.Equals("Информатика", StringComparison.OrdinalIgnoreCase))
-                    item.Display();
+                case "1":
+                    schedule.Input();
+                    break;
+
+                case "2":
+                    schedule.PrintAll();
+                    break;
+
+                case "3":
+                    schedule.PrintInformatics();
+                    break;
+
+                case "0":
+                    running = false;
+                    break;
+
+                default:
+                    WriteLine("Нет такого пункта");
+                    break;
             }
+
+            WriteLine();
         }
     }
 }

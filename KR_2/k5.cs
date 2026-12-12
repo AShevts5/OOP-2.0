@@ -1,60 +1,86 @@
 using System;
 using static System.Console;
 
-namespace OOP
+namespace OOP;
+
+class k5
 {
-    class k5
+    static void Main1(string[] args)
     {
-        static void Main()
+        Write("Длина последовательности n: ");
+        int seqLen = int.Parse(ReadLine());
+
+        int[] seq = new int[seqLen];
+        WriteLine($"Введите {seqLen} элементов последовательности через пробел:");
+        string[] parts = ReadLine().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        for (int i = 0; i < seqLen; i++)
+            seq[i] = int.Parse(parts[i]);
+
+        Write("Размерность матрицы N: ");
+        int n = int.Parse(ReadLine());
+
+        int[,] matrix = new int[n, n];
+        WriteLine($"Введите матрицу {n} x {n} по строкам, элементы через пробел:");
+
+        for (int i = 0; i < n; i++)
         {
-            Write("Длина последовательности N: ");
-            int n = int.Parse(ReadLine());
-            int[] seq = new int[n];
-            Write("Элементы последовательности через пробел: ");
-            string[] parts = ReadLine().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < n; i++)
-                seq[i] = int.Parse(parts[i]);
+            Write($"Строка {i + 1}: ");
+            string[] row = ReadLine().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            // Ввод матрицы N×N
-            double[,] matrix = new double[n, n];
-            WriteLine("Введите матрицу:");
-            for (int i = 0; i < n; i++)
-                for (int j = 0; j < n; j++)
-                {
-                    Write($"m[{i},{j}] = ");
-                    matrix[i, j] = double.Parse(ReadLine());
-                }
+            for (int j = 0; j < n; j++)
+                matrix[i, j] = int.Parse(row[j]);
+        }
 
-            // 1) Замена нулями + 2) подсчёт количества и суммы
-            int count = 0;
-            double sum = 0;
+        WriteLine();
+        WriteLine("Исходная матрица:");
+        PrintMatrix(matrix, n);
 
-            for (int i = 0; i < n; i++)
+        int count = 0;
+        long sum = 0;
+
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
             {
-                for (int j = 0; j < n; j++)
-                {
-                    bool evenSum = (i + j) % 2 == 0;
-                    bool existsInSeq = seq.Contains((int)matrix[i, j]);
+                bool evenIndexSum = (i + j) % 2 == 0;
+                bool existsInSequence = false;
 
-                    if (evenSum && existsInSeq)
+                for (int k = 0; k < seq.Length; k++)
+                {
+                    if (seq[k] == matrix[i, j])
                     {
-                        sum += matrix[i, j];
-                        count++;
-                        matrix[i, j] = 0;
+                        existsInSequence = true;
+                        break;
                     }
                 }
-            }
 
-            WriteLine("\nИзменённая матрица:");
-            for (int i = 0; i < n; i++)
-            {
-                for (int j = 0; j < n; j++)
-                    Write($"{matrix[i, j],8:F2}");
-                WriteLine();
+                if (evenIndexSum && existsInSequence)
+                {
+                    sum += matrix[i, j];
+                    count++;
+                    matrix[i, j] = 0;
+                }
             }
+        }
 
-            WriteLine($"\nКоличество заменённых элементов: {count}");
-            WriteLine($"Сумма заменённых элементов: {sum:F2}");
+        WriteLine();
+        WriteLine("Условие замены: сумма индексов четная и значение есть в последовательности");
+        WriteLine("Матрица после замены:");
+        PrintMatrix(matrix, n);
+
+        WriteLine();
+        WriteLine($"Количество замененных элементов: {count}");
+        WriteLine($"Сумма замененных элементов: {sum}");
+    }
+
+    static void PrintMatrix(int[,] matrix, int n)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+                Write($"{matrix[i, j],6}");
+            WriteLine();
         }
     }
 }
